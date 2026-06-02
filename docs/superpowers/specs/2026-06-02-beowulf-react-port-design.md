@@ -58,6 +58,7 @@ games/beowulf/
 │   │   ├── App.tsx
 │   │   ├── TopBar.tsx
 │   │   ├── SagaColumn.tsx     # prose + grouped actions (People/Look/Go) + footer
+│   │   │                      #   = the text impl of the ScenePresenter seam (§4a)
 │   │   ├── Sidebar.tsx
 │   │   ├── Map.tsx           # two-level fog-of-war graph renderer
 │   │   ├── Modal.tsx, HeroModal.tsx, SatchelModal.tsx, TaleModal.tsx
@@ -83,6 +84,20 @@ make the seam physical. When 3 games exist, lifting `content/` → JSON is mecha
   typed predicate evaluator in `state/`.
 - **Modals are components** rendered from `activeModal` state. Invariant 8 stops being a rule to
   enforce and becomes structurally impossible — sibling components don't re-render each other.
+
+### 4a. ScenePresenter seam (added 2026-06-02; see `2026-06-02-2d-frontend-design.md`)
+
+An approved future **8-bit 2D frontend** will render scenes as roamable Phaser rooms. To make
+that swap cheap, the port must build the scene presentation as a seam from day one:
+
+- `SagaColumn` is **one implementation of a `ScenePresenter`** — a component that receives the
+  current node's derived view data and dispatches intents. The future `RoomViewport` (Phaser)
+  is the second implementation. No other component knows which presenter is mounted.
+- **Single dispatch path:** slot activation and exit traversal go through one action creator
+  (e.g. `activateSlot(slotId)` / `useExit(exitId)`), never presenter-local logic. Both
+  presenters emit identical intents; the store never knows which frontend produced them.
+- This adds no work to the port beyond naming and placement discipline — it is the same
+  components, behind an interface.
 
 ## 5. Migration strategy
 
